@@ -1,0 +1,163 @@
+<!-- screens/perfil.html – estrutura sem script -->
+<div class="perfil-stats-container">
+    <div class="card">
+        <h2>📊 Estatísticas do Escritor</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            <div><strong>Total de análises:</strong> <span id="total-analises">--</span></div>
+            <div><strong>Streak acadêmico:</strong> <span id="streak">--</span> dias</div>
+            <div><strong>Nível atual:</strong> <span id="nivel-atual">--</span></div>
+            <div><strong>Badges conquistadas:</strong> <span id="badges">--</span></div>
+        </div>
+        <hr>
+        <h3>📤 Sincronização com nuvem (Supabase)</h3>
+        <button id="sync-cloud" class="btn-outline">☁️ Sincronizar agora</button>
+        <div id="sync-status" style="margin-top: 0.5rem;"></div>
+        <hr>
+        <h3>📁 Exportar dados</h3>
+        <button id="exportar-historico-json" class="btn-outline">📄 Exportar histórico (JSON)</button>
+        <button id="exportar-relatorio" class="btn-outline">📚 Exportar relatório pedagógico</button>
+    </div>
+</div>
+
+<script>
+    (async function() {
+        // Funções auxiliares de download (embutidas, não dependem de Exporter)
+        function downloadBlob(content, filename, mimeType = 'text/plain') {
+            const blob = new Blob([content], { type: mimeType });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        async function exportarHistoricoJSON() {
+            try {
+                const analises = await StorageAPI.listarAnalises();
+                const json = JSON.stringify(analises, null, 2);
+                downloadBlob(json, `historico_labescrita_${Date.now()}.json`, 'application/json');
+                Utils.showToast('Histórico exportado com sucesso!', 'success');
+            } catch(e) {
+                Utils.showToast('Erro ao exportar: ' + e.message, 'error');
+            }
+        }
+
+        async function exportarRelatorioPedagogico() {
+            try {
+                const perfil = await LearningEngine.carregarPerfil();
+                let trilhas = [];
+                if (typeof LearningEngine.getTrilhasComStatus !== 'undefined') {
+                    trilhas = await LearningEngine.getTrilhasComStatus();
+                } else {
+                    // fallback: pega do objeto global TrilhasData
+                    const trilhasData = window.TrilhasData?.trilhas || [];
+                    trilhas = trilhasData.map(t => ({
+                        ...t,
+                        score: perfil.trilhas[t.id] || 0,
+                        nivel: perfil.niveis?.escritorCientifico || 'Aprendiz'
+                    }));
+                }
+                let relatorio = `RELATÓRIO PEDAGÓGICO – LABESCRITAIA\n`;
+                relatorio += `Data: ${new Date().toLocaleString()}\n`;
+                relatorio += `Índice de Maturidade: ${LearningEngine.getIndiceMaturidade(perfil)}%\n`;
+                relatorio += `Nível do Escritor: ${perfil.niveis?.escritorCientifico || 'Aprendiz'}\n\n`;
+                relatorio += `Trilhas:\n`;
+                for (let t of trilhas) {
+                    relatorio += `- ${t.icone} ${t.nome}: ${t.score}% (${t.nivel})\n`;
+                }
+                downloadBlob(relatorio, `relatorio_pedagogico_${Date.now()}.txt`);
+                Utils.showToast('Relatório exportado!', 'success');
+            } catch(e) {
+                Utils.showToast('Erro ao exportar relatório: ' + e.message, 'error');
+            }
+        }
+
+        // Aguarda os módulos necessários (StorageAPI e LearningEngine)
+        function waitForModule(name, timeout = 5000) {
+            return new Promise((resolve, reject) => {
+                const start = Date.now();
+                const check = () => {
+                    if (typeof window[name] !== 'undefined') {
+                        resolve();
+                    } else if (Date.now() - start > timeout) {
+                        reject(new Error(`Módulo ${name} não carregado`));
+                    } else {
+                        setTimeout(check, 100);
+                    }
+                };
+                check();
+            });
+        }
+
+        try {
+            await waitForModule('StorageAPI');
+            await waitForModule('LearningEngine');
+
+            // Carrega dados
+            const analises = await StorageAPI.listarAnalises();
+            const total = analises.length;
+            document.getElementById('total-analises').innerText = total;
+
+            // Cálculo de streak (dias consecutivos)
+            let streak = 0;
+            if (total > 0) {
+                const sorted = [...analises].sort((a,b) => b.timestamp - a.timestamp);
+                const hoje = new Date();
+                hoje.setHours(0,0,0,0);
+                let lastDate = new Date(sorted[0].timestamp);
+                lastDate.setHours(0,0,0,0);
+                const diff = Math.floor((hoje - lastDate) / (1000*60*60*24));
+                if (diff === 0) streak = 1;
+                else if (diff === 1) streak = 2;
+                else streak = 0;
+            }
+            document.getElementById('streak').innerText = streak;
+
+            const perfil = await LearningEngine.carregarPerfil();
+            document.getElementById('nivel-atual').innerText = perfil.niveis?.escritorCientifico || 'Aprendiz';
+
+            // Badges (se Missions existir)
+            let badgesCount = 0;
+            if (typeof Missions !== 'undefined') {
+                await Missions.verificarMissoes();
+                const conquistas = await Missions.getConquistas();
+                badgesCount = conquistas.length;
+            }
+            document.getElementById('badges').innerText = badgesCount;
+
+            // Botão sincronização (opcional, mostra mensagem se não configurado)
+            const syncBtn = document.getElementById('sync-cloud');
+            const syncStatus = document.getElementById('sync-status');
+            if (syncBtn) {
+                syncBtn.onclick = async () => {
+                    if (typeof CloudSync === 'undefined' || !CloudSync.initialized) {
+                        syncStatus.innerHTML = '<span style="color:#f97316;">⚠️ Sincronização não configurada (Supabase).</span>';
+                        setTimeout(() => { syncStatus.innerHTML = ''; }, 3000);
+                        return;
+                    }
+                    syncStatus.innerHTML = '<span>🔄 Sincronizando...</span>';
+                    try {
+                        await CloudSync.syncTudo();
+                        syncStatus.innerHTML = '<span style="color:#10b981;">✅ Sincronizado com sucesso!</span>';
+                    } catch(e) {
+                        syncStatus.innerHTML = `<span style="color:#f87171;">❌ Erro: ${e.message}</span>`;
+                    }
+                    setTimeout(() => { syncStatus.innerHTML = ''; }, 3000);
+                };
+            }
+
+            // Botões de exportação
+            const exportJson = document.getElementById('exportar-historico-json');
+            if (exportJson) exportJson.onclick = exportarHistoricoJSON;
+            const exportRel = document.getElementById('exportar-relatorio');
+            if (exportRel) exportRel.onclick = exportarRelatorioPedagogico;
+
+        } catch (err) {
+            console.error('[Perfil] Erro:', err);
+            const container = document.querySelector('.card');
+            if (container) {
+                container.innerHTML += `<div class="card" style="color:#f87171; margin-top:1rem;">❌ Erro ao carregar: ${err.message}. Recarregue a página e verifique se os scripts base estão carregados.</div>`;
+            }
+        }
+    })();
+</script>

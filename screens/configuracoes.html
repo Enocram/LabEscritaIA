@@ -1,0 +1,70 @@
+<div class="card">
+    <h3>⚙️ Configurações da IA Gratuita (Groq)</h3>
+    <label>🔑 Sua chave de API da Groq:</label>
+    <input type="password" id="groq-api-key" placeholder="Cole sua chave (gsk_...)" style="width:100%; margin:10px 0;">
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="salvar-chave" class="btn btn-outline">Salvar chave</button>
+        <button id="testar-chave" class="btn-outline">🔍 Testar conexão</button>
+    </div>
+    <div id="status-groq" style="margin-top:10px; font-size:0.85rem;"></div>
+    <p class="text-secondary" style="font-size:0.8rem; margin-top:15px;">
+        🔒 A chave fica salva apenas no seu navegador. 
+        Obtenha gratuitamente em <a href="https://console.groq.com" target="_blank">console.groq.com</a> – sem cartão de crédito.
+    </p>
+    <hr>
+    <h4>📌 Sobre a reescrita com IA:</h4>
+    <ul>
+        <li>Ative o switch "Usar IA" na tela de Reescrita</li>
+        <li>Modelo: llama3-70b-8192 (gratuito, 30 req/min)</li>
+    </ul>
+    <hr>
+<h3>🔑 Chave da API OpenAlex (opcional)</h3>
+<input type="password" id="openalex-api-key" placeholder="Cole sua chave aqui" style="width:100%; margin:10px 0;">
+<button id="salvar-openalex-key" class="btn-outline">Salvar chave</button>
+<div id="openalex-key-status"></div>
+<p class="text-secondary" style="font-size:0.8rem;">A chave aumenta os limites de requisição. Deixe em branco para usar sem chave.</p>
+<h3>🎨 Aparência</h3>
+<div style="display: flex; align-items: center; gap: 1rem;">
+    <span>🌙 Dark</span>
+    <label class="switch">
+        <input type="checkbox" id="theme-toggle">
+        <span class="slider round"></span>
+    </label>
+    <span>☀️ Light</span>
+</div>
+
+<div class="card">
+    <h3>💾 Armazenamento local</h3>
+    <p>Seus textos e análises ficam salvos no seu dispositivo (IndexedDB).</p>
+    <button id="limpar-historico" class="btn-outline">🗑️ Limpar todo histórico</button>
+</div>
+
+<script>
+    // Garantia extra: se o router.js não anexar os eventos, este script faz o trabalho básico
+    document.addEventListener('DOMContentLoaded', () => {
+        const salvarBtn = document.getElementById('salvar-chave');
+        const inputChave = document.getElementById('groq-api-key');
+        const statusDiv = document.getElementById('status-groq');
+        
+        // Carregar chave salva
+        const savedKey = localStorage.getItem('groq_api_key');
+        if (savedKey && inputChave) inputChave.value = savedKey;
+        
+        if (salvarBtn) {
+            salvarBtn.addEventListener('click', () => {
+                const chave = inputChave.value.trim();
+                if (chave && chave.startsWith('gsk_')) {
+                    localStorage.setItem('groq_api_key', chave);
+                    if (statusDiv) statusDiv.innerHTML = '<span style="color:#10b981;">✅ Chave Groq salva!</span>';
+                    alert('Chave salva com sucesso!');
+                } else if (chave === '') {
+                    localStorage.removeItem('groq_api_key');
+                    if (statusDiv) statusDiv.innerHTML = '<span style="color:#f97316;">⚠️ Chave removida.</span>';
+                } else {
+                    if (statusDiv) statusDiv.innerHTML = '<span style="color:#f87171;">❌ Chave inválida (deve começar com gsk_)</span>';
+                }
+                setTimeout(() => { if(statusDiv) statusDiv.innerHTML = ''; }, 3000);
+            });
+        }
+    });
+</script>

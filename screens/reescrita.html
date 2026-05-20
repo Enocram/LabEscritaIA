@@ -1,0 +1,20 @@
+<h2>✍️ Reescrita formativa</h2>
+<textarea id="reescrita-texto" rows="8" placeholder="Cole seu texto aqui..."></textarea>
+
+<label for="estilo-reescrita">🎯 Estilo de reescrita:</label>
+<select id="estilo-reescrita" class="btn" style="margin:10px 0; width:100%;">
+    <option value="variar_estrutura">✨ Variar estrutura sintática</option>
+    <option value="aumentar_autoral">🎓 Tornar mais autoral</option>
+    <option value="equilibrar_ritmo">🌊 Equilibrar ritmo textual</option>
+</select>
+
+<div class="toggle-switch-container">
+    <label class="switch">
+        <input type="checkbox" id="usar-ia">
+        <span class="slider round"></span>
+    </label>
+    <span>✨ Usar IA (Groq) se disponível</span>
+</div>
+
+<button id="btn-reescrever-acao" class="btn">✨ Recredenciar texto</button>
+<div id="reescrita-output" class="grid-2" style="margin-top:20px;"></div>

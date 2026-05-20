@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>🧠 Laboratório de Escrita Acadêmica Inteligente</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+</head>
+<body>
+    <div id="app" class="app-container">
+        <nav class="glass-nav">
+            <div class="nav-brand">
+                <span class="logo-brain">🧠</span>
+                <span class="brand-text">LabEscrita<span class="accent">IA</span></span>
+            </div>
+            <div class="nav-links">
+                <a href="#home" data-route="home" class="nav-link active">🏠 Laboratório</a>
+                <a href="#analise" data-route="analise" class="nav-link">🔍 Analisar</a>
+                <a href="#aprendizagem" data-route="aprendizagem" class="nav-link">📚 Aprendizagem</a>
+                <a href="#historico" data-route="historico" class="nav-link">📊 Histórico</a>
+                <a href="#perfil" data-route="perfil" class="nav-link">👤 Perfil</a>
+                <a href="#configuracoes" data-route="configuracoes" class="nav-link">⚙️</a>
+            </div>
+            <div class="nav-status">
+                <span id="offline-indicator" class="status-offline hidden">📡 offline</span>
+                <span id="online-indicator" class="status-online">🟢 online</span>
+            </div>
+        </nav>
+        <main id="page-container" class="page-container"></main>
+        <footer class="glass-footer">
+            <span>🧪 Laboratório formativo · Escrita acadêmica assistida</span>
+        </footer>
+    </div>
+
+    <!-- Scripts na ordem correta -->
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/nlp-engine.js"></script>
+    <script src="js/analyzer.js"></script>
+    <script src="js/groq-api.js"></script>          <!-- ← DESCOMENTADO para teste da chave -->
+    <script src="js/rewrite-engine.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/onboarding.js"></script>
+
+    <!-- Módulos de trilhas -->
+    <script src="js/trilhas.js"></script>
+    <script src="js/trilhas-engine.js"></script>
+    <script src="js/learning-engine.js"></script>
+    <script src="js/trilhas-ui.js"></script>
+
+    <script src="js/perfil-ui.js"></script>
+
+    <!-- Extensões profissionais -->
+    <script src="js/exporter.js"></script>
+    <script src="js/missions.js"></script>
+    <script src="js/cloud-sync.js"></script>
+    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> 
+    <script src="js/insights-engine.js"></script>
+    
+    <!-- Integrações opcionais -->
+    <script src="js/embeddings.js"></script>
+    <script src="js/vector-db.js"></script>
+    <script src="js/academic-search.js"></script>
+    <script src="js/grammar-check.js"></script>
+    <script src="js/linguistics.js"></script>
+    <script src="js/tts.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/integrations.js"></script>
+    <script src="js/ui-integrations.js"></script>
+
+    <script src="js/router.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+// js/onboarding.js
+window.Onboarding = { start(){ if(!localStorage.getItem('onboard')){ alert('🧠 Bem-vindo ao Laboratório de Escrita Acadêmica! Analise textos, aprenda e melhore sua escrita com técnicas formativas.'); localStorage.setItem('onboard','done'); } } };
